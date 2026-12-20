@@ -19,6 +19,8 @@
   included, and a final stretch of data the model never saw while it was built.
 - **What you can do with it:** explore the model in a desktop dashboard, connect your
   [Hyperliquid](https://hyperliquid.xyz) account and rebalance it to the brain's allocation every day.
+- **Markets:** this first version trades crypto. The goal is a brain for on-chain markets in general: crypto,
+  tokenized stocks and commodities, all traded on-chain.
 - **Status:** a personal research project. Not financial advice.
 
 <p align="center">
@@ -292,13 +294,8 @@ The computer has to be on at that time.
   2. Click **Save** in the Inputs window. These inputs are now the standard of that strategy, in the dashboard and in `trade.py`.
   3. **Factory** brings back the original inputs. Your saved inputs live in `AB-1.0/user_settings.json` (not part of the repo).
 
-## Feedback
-
-This is a work in progress and I'd really like to hear what you think: about the model, the dashboard, the code,
-or the tutorial. Open an issue or just message me.
-
 ## Disclaimer
 
-AB-1.0 is a research project, not financial advice. Crypto and perpetual futures are risky, backtests are not
+AB-1.0 is a research project, not financial advice. On-chain assets and perpetual futures are risky, backtests are not
 guarantees, and automated trading can lose money quickly. Use small amounts, start on the testnet, and only trade
 what you can afford to lose.

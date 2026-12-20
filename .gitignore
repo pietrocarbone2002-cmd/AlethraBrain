@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Private: the Hyperliquid key (.env) and the rebalance log, written by the app / trade.py
+.env
+logs/
+
+# Inputs saved from the dashboard ("Save" in the Inputs panel)
+user_settings.json
+
+# Temporary files of the app (atomic writes)
+*.tmp
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
