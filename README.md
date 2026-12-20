@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>AB-1.0 · AlethraBrain Model 1.0</b><br>
-  A small, readable neural network that runs a crypto portfolio on Hyperliquid.
+  A small, readable neural network that runs an on-chain portfolio on Hyperliquid.
 </p>
 
 ---
@@ -19,7 +19,7 @@
   included, and a final stretch of data the model never saw while it was built.
 - **What you can do with it:** explore the model in a desktop dashboard, connect your
   [Hyperliquid](https://hyperliquid.xyz) account and rebalance it to the brain's allocation every day.
-- **Status:** a personal research project. I'm sharing it with friends for feedback. Not financial advice.
+- **Status:** a personal research project. Not financial advice.
 
 <p align="center">
   <img src="AB-1.0/assets/readme/backtest.png" alt="Backtest of the AB-1.0 long/short strategy: key figures, equity curve, drawdown, periods and strategy metrics" width="100%">
