@@ -1,0 +1,185 @@
+/* Loading screen (loading.js): an overlay over the dashboard while Python prepares the data.
+   The wordmark is an SVG (no font needed) and the texts use "swap", so the screen is never blank while the
+   page is busy. Background, mark and bar are animated; the SVGs carry their own animations. */
+
+@font-face {
+    font-family: "Figtree Loading";
+    src: url("assets/fonts/Figtree-Variable.ttf") format("truetype");
+    font-weight: 300 900;
+    font-display: swap;
+}
+
+#loading {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #0c133f;
+    color: #f2f4ff;
+    font-family: "Figtree Loading", "Ubuntu Sans", "Segoe UI", system-ui, sans-serif;
+    user-select: none;
+    transition: opacity 0.5s ease;
+}
+
+#loading.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Background: the chart of the README banner, drawn in once, kept quiet around the centre */
+.loading-chart {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.loading-calm {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 46% 52% at 50% 46%, rgba(12, 19, 63, 0.96) 0%, rgba(12, 19, 63, 0.82) 55%, rgba(12, 19, 63, 0) 100%),
+        radial-gradient(640px 420px at 50% 40%, rgba(10, 11, 247, 0.14), transparent 70%);
+}
+
+.loading-center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+}
+
+.loading-center.ready {
+    animation: loading-appear 0.45s ease-out both;         /* in one piece, once the images are there */
+}
+
+@keyframes loading-appear {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Closing (loading.close): the reverse of the opening; the centre leaves the way it came */
+.loading-center.ready.leaving {
+    animation: loading-leave 0.5s ease-in both;
+}
+
+@keyframes loading-leave {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(6px); }
+}
+
+#loading.closing .loading-tip {
+    display: none;
+}
+
+.loading-mark {
+    width: 190px;
+    margin-bottom: 24px;
+}
+
+.loading-word {
+    height: 32px;
+}
+
+.loading-model {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b74a8;
+}
+
+.loading-bar {
+    width: 300px;
+    height: 4px;
+    margin-top: 34px;
+    border-radius: 4px;
+    background: #1d2862;
+    overflow: hidden;
+}
+
+.loading-bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #5b64ff, #0afebc);
+}
+
+.loading-step {
+    min-height: 20px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #a4acd4;
+}
+
+.loading-detail {
+    min-height: 18px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #6b74a8;
+}
+
+/* One sentence about the part of the brain that is being prepared */
+.loading-tip {
+    width: 440px;
+    margin-top: 28px;
+    padding: 12px 16px 13px;
+    border-radius: 12px;
+    border: 1px solid #1f2a60;
+    background: rgba(17, 26, 75, 0.7);
+    text-align: center;
+    transition: opacity 0.25s ease;
+}
+
+.loading-tip.swap {
+    opacity: 0;
+}
+
+.loading-tip b {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0afebc;
+}
+
+.loading-tip p {
+    min-height: 38px;
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #a4acd4;
+}
+
+/* Prices of the dashboard */
+.loading-meta {
+    position: absolute;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: #6b74a8;
+}
+
+#loading.failed .loading-step {
+    color: #ff5d7a;
+}
+
+#loading.failed .loading-bar i {
+    background: #ff5d7a;
+}
+
+#loading.failed .loading-detail {
+    max-width: 560px;
+    text-align: center;
+    user-select: text;
+}
+
+#loading.failed .loading-tip {
+    display: none;
+}

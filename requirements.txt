@@ -1,0 +1,5 @@
+numpy
+pandas
+torch
+pyside6>=6.6
+hyperliquid-python-sdk

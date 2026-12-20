@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlethraBrain · Market data</title>
+    <link rel="icon" href="assets/alethrabrain_icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="loading.css">
+</head>
+<body>
+    <script src="loading.js"></script>
+    <header class="topbar">
+        <div class="logo"><img src="assets/alethrabrain_mark.svg" alt=""><span>Alethra<em>Brain</em></span></div>
+
+        <div class="top-group">
+            <span class="top-label">Timeframe</span>
+            <b class="top-fixed">1d</b>
+            <span class="top-hint">rebalancing every day</span>
+        </div>
+
+        <div class="top-spacer"></div>
+
+        <div class="status"><span class="dot"></span><span id="status">Ready</span></div>
+        <button id="open-hyperliquid" class="hl-button" title="Hyperliquid connection">
+            <img src="assets/hyperliquid_blob.svg" alt=""><span class="hl-dot" id="hl-dot"></span>
+        </button>
+        <button id="open-rebalance" class="rebalance-button" title="Review today's orders and rebalance the live portfolio">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.2 4.6M2.5 9.5a5.5 5.5 0 0 0 10.3 1.9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M3 1.8v3.2h3.2M13 14.2V11H9.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Rebalance now<span class="due-dot" id="due-dot" hidden></span>
+        </button>
+        <button id="open-inputs" class="primary inputs-button" title="Model, parameters and costs (I)">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 4h7M13 4h1M2 12h1M7 12h7M2 8h3M9 8h5" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="11" cy="4" r="1.8" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="5" cy="12" r="1.8" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="7" cy="8" r="1.8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            Inputs <kbd>I</kbd>
+        </button>
+    </header>
+
+    <main class="main">
+        <section class="portfolio">
+            <div class="panel-head">
+                <h3>Portfolio</h3>
+                <span id="portfolio-sub" class="panel-sub">Live portfolio on Hyperliquid</span>
+                <div class="rebalance-info" id="rebalance-info"></div>
+                <button class="icon-button refresh-button" id="portfolio-refresh" title="Reload the live portfolio">&#x21bb;</button>
+            </div>
+            <div class="portfolio-grid">
+                <section class="card holdings" id="allocation"></section>
+                <section class="card value-card">
+                    <div class="value-head">
+                        <div class="value-now">
+                            <span>Portfolio value <small id="value-mode"></small></span>
+                            <b id="value-total"></b>
+                            <small id="value-change"></small>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="segmented" id="value-ranges" title="Time range"></div>
+                            <div class="segmented" id="value-scale">
+                                <button data-log="0" class="active">Lin</button>
+                                <button data-log="1">Log</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="value-wrap">
+                        <canvas id="value-chart"></canvas>
+                        <div id="value-tip" class="chart-tip value-tip"></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="network-panel">
+            <div class="panel-head">
+                <h3>Network</h3>
+                <span class="panel-sub">Selected Assets &rarr; Ratio Analysis &rarr; RSI &rarr; Regime Analysis &rarr; Long / Short / Cash</span>
+                <div class="network-tools">
+                    <div class="toggles">
+                        <button class="toggle on" data-toggle="layout3D" title="Switch between flat and 3D layout (F)">3D</button>
+                        <button class="toggle on" data-toggle="autoFlow" title="Fire signals continuously (A)">Auto-flow</button>
+                        <button class="toggle" data-toggle="mono" title="Black-and-white network (M)">B/W</button>
+                    </div>
+                    <div class="actions">
+                        <button id="reset" title="Reset (R)">Reset</button>
+                        <button id="fire" class="primary" title="Fire signal (Space)">Fire signal</button>
+                    </div>
+                </div>
+            </div>
+
+            <section class="stage" id="stage">
+                <canvas id="scene"></canvas>
+            </section>
+            <footer class="hint">
+                <span><kbd>Hover</kbd> analysis</span>
+                <span><kbd>Click</kbd> asset on/off</span>
+                <span><kbd>Drag</kbd> rotate</span>
+                <span><kbd>Ctrl</kbd>+<kbd>Scroll</kbd> zoom</span>
+                <span><kbd>S</kbd> shorting</span>
+                <span><kbd>Space</kbd> fire</span>
+                <span><kbd>F</kbd> layout</span>
+                <span><kbd>A</kbd> auto-flow</span>
+                <span><kbd>M</kbd> black &amp; white</span>
+            </footer>
+        </section>
+
+        <section class="dock" id="dock">
+            <div class="panel-head">
+                <h3>Backtest</h3>
+                <div class="top-group backtest-mode" title="Strategy shown in the backtest (S); the live strategy is set in the Hyperliquid window">
+                    <span class="top-label">Strategy</span>
+                    <button id="shorting" class="switch on"><i></i></button>
+                    <span id="mode-label" class="top-value">Long / Short</span>
+                </div>
+                <span id="dock-info" class="panel-sub">Daily market data</span>
+            </div>
+
+            <section class="summary" id="summary"></section>
+
+            <div class="dash-grid">
+                <div class="card chart-card">
+                    <div class="chart-toolbar">
+                        <div class="legend">
+                            <span class="legend-item strategy" id="legend-strategy">AlethraBrain</span>
+                            <span class="legend-item compare" id="legend-compare">Long only</span>
+                            <span class="legend-item benchmark" id="legend-benchmark">BTC buy &amp; hold</span>
+                            <span class="legend-item drawdown">Drawdown</span>
+                        </div>
+                        <div class="toolbar-right">
+                            <span class="chart-hint" title="Scroll: zoom time · Drag: pan · Drag price axis: scale · Drag time axis: zoom · Double-click: reset">?</span>
+                            <button id="chart-reset" class="link-button">Reset zoom</button>
+                            <div class="segmented" id="scale-buttons">
+                                <button data-scale="log" class="active">Log</button>
+                                <button data-scale="linear">Lin</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="equity-chart"></canvas>
+                        <div id="chart-tip" class="chart-tip"></div>
+                    </div>
+                </div>
+
+                <div class="side-col">
+                    <aside class="card metrics">
+                        <div class="card-head">
+                            <h4>Strategy Metrics</h4>
+                            <div class="segmented" id="metrics-range" title="Period of the metrics"></div>
+                        </div>
+                        <div id="metrics"></div>
+                    </aside>
+                    <section class="card softmax-card" id="softmax"></section>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <aside class="inputs-window" id="inputs-window" hidden>
+        <div class="panel-resizer" id="inputs-resizer" title="Drag to resize"></div>
+        <div class="window-head">
+            <span class="window-title">Inputs <small id="inputs-sub"></small></span>
+            <span class="title-buttons">
+                <button id="standard-params" class="link-button" title="Back to the standard inputs of this strategy">Standard</button>
+                <button id="model-params" class="link-button" title="Show the validated model">Model</button>
+                <button id="factory-params" class="link-button" title="Delete the saved inputs of this strategy: back to the factory inputs">Factory</button>
+                <button id="save-params" class="primary save-button" title="Save the current inputs as the standard of this strategy (trade.py trades them)">Save</button>
+                <button id="close-inputs" class="icon-button" title="Close (Esc)">&times;</button>
+            </span>
+        </div>
+        <div class="window-body">
+            <div class="inputs-side">
+                <section class="block trained" id="trained"></section>
+
+                <section class="block costs">
+                    <div class="block-title">Costs</div>
+                    <div class="param" title="Fee on every traded value (Hyperliquid base taker fee: 0.045 %)">
+                        <label>Fee per trade<output id="fee-value"></output></label>
+                        <input type="range" id="fee" min="0" max="0.1" step="0.005">
+                    </div>
+                    <div class="switch-row">
+                        <span>Funding <small>perpetuals: longs pay, shorts receive</small></span>
+                        <button id="funding" class="switch on" title="Include the funding of the perpetual futures"><i></i></button>
+                    </div>
+                    <div class="param" title="Bars between the signal (close) and the execution">
+                        <label>Execution delay<output id="delay-value"></output></label>
+                        <input type="range" id="delay" min="0" max="3" step="1" value="0">
+                    </div>
+                </section>
+            </div>
+            <section class="params" id="params"></section>
+        </div>
+    </aside>
+
+    <!-- Hyperliquid connection (preview: the layout only, nothing is connected or stored yet) -->
+    <div class="hl-modal" id="hl-modal" hidden>
+        <div class="hl-box" role="dialog" aria-labelledby="hl-title">
+            <div class="hl-head">
+                <img src="assets/hyperliquid_blob.svg" alt="">
+                <div>
+                    <div class="hl-title" id="hl-title">Connect to Hyperliquid</div>
+                    <div class="hl-sub">AlethraBrain &harr; your Hyperliquid account</div>
+                </div>
+                <span class="hl-status" id="hl-status"><i></i><span>Not connected</span></span>
+                <button class="icon-button" id="hl-close" title="Close (Esc)">&times;</button>
+            </div>
+
+            <div class="hl-body">
+                <div class="hl-field">
+                    <label>Network</label>
+                    <div class="segmented" id="hl-network">
+                        <button data-network="testnet" class="active">Testnet</button>
+                        <button data-network="mainnet">Mainnet</button>
+                    </div>
+                    <small>Start on the testnet: mock USDC, real order flow.</small>
+                </div>
+                <div class="hl-field">
+                    <label for="hl-account">Account address</label>
+                    <input id="hl-account" type="text" placeholder="0x… (your main wallet, holds the USDC)" spellcheck="false" autocomplete="off">
+                </div>
+                <div class="hl-field">
+                    <label for="hl-key">API wallet private key</label>
+                    <input id="hl-key" type="password" placeholder="0x… (from app.hyperliquid.xyz/API)" spellcheck="false" autocomplete="off">
+                    <small id="hl-key-hint">An API wallet can trade, but cannot withdraw funds. Stored in AB-1.0/.env on this computer only.</small>
+                </div>
+                <div class="hl-row">
+                    <div class="hl-field">
+                        <label>Live strategy</label>
+                        <div class="segmented" id="hl-mode">
+                            <button data-mode="long_only" class="active">Long only</button>
+                            <button data-mode="long_short">Long / Short</button>
+                        </div>
+                    </div>
+                    <div class="hl-field">
+                        <label for="hl-share">Capital managed by AB-1.0 <output id="hl-share-value">100%</output></label>
+                        <input id="hl-share" type="range" min="0" max="100" step="5" value="100">
+                    </div>
+                </div>
+                <div class="hl-message" id="hl-message" hidden></div>
+                <div class="hl-schedule">Rebalancing is manual in this version: <b>Rebalance now</b> in the top bar, once per
+                    day after the daily close (00:00 UTC).</div>
+            </div>
+
+            <div class="hl-foot">
+                <button id="hl-disconnect" class="link-button hl-disconnect" hidden>Disconnect</button>
+                <span class="hl-spacer"></span>
+                <button id="hl-test">Test connection</button>
+                <button id="hl-connect" class="primary">Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rebalance now: today's plan (nothing sent), then the orders after confirming -->
+    <div class="hl-modal" id="rb-modal" hidden>
+        <div class="hl-box rb-box" role="dialog" aria-labelledby="rb-title">
+            <div class="hl-head">
+                <svg class="rb-icon" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.2 4.6M2.5 9.5a5.5 5.5 0 0 0 10.3 1.9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M3 1.8v3.2h3.2M13 14.2V11H9.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div>
+                    <div class="hl-title" id="rb-title">Rebalance now</div>
+                    <div class="hl-sub" id="rb-sub">Today's allocation of the brain → your Hyperliquid account</div>
+                </div>
+                <span class="net-pill" id="rb-network"></span>
+                <button class="icon-button" id="rb-close" title="Close (Esc)">&times;</button>
+            </div>
+            <div class="hl-body" id="rb-body"></div>
+            <div class="hl-foot">
+                <span class="hl-note" id="rb-note"></span>
+                <button id="rb-cancel">Cancel</button>
+                <button id="rb-send" class="primary" disabled>Send orders</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tooltip" class="tooltip"></div>
+    <div id="toast" class="toast"></div>
+
+    <script src="network.js"></script>
+    <script src="renderer.js"></script>
+    <script src="brain.js"></script>
+    <script src="backtest.js"></script>
+    <script src="simulator.js"></script>
+    <script src="charts.js"></script>
+    <script src="metrics.js"></script>
+    <script src="portfolio.js"></script>
+    <!-- app.js is started by loading.js once the data (window.NETWORK_CONFIG) is there -->
+</body>
+</html>
